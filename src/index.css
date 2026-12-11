@@ -1,4 +1,27 @@
 @import "tailwindcss";
+
+/*
+  Brand colours. These are only defaults: the real values come from
+  Admin Panel > Settings > Theme and are applied at runtime (SettingsContext).
+*/
+@theme {
+  --color-brand: #5e8741;
+  --color-brand-dark: #466a2f;
+  --color-accent: #59ae3c;
+  --color-grad-from: #5e8741;
+  --color-grad-to: #abd074;
+  --color-page: #f7f7f7;
+  --radius-btn: 0.5rem;
+}
+
+body {
+  background-color: var(--color-page);
+}
+
+.rounded-btn {
+  border-radius: var(--radius-btn);
+}
+
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
 }

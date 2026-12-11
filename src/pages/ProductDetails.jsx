@@ -4,10 +4,10 @@ import axios from "axios";
 import { ProductCard } from "../components/ProductCard";
 import { useCart } from "../context/CartContext";
 import toast from "react-hot-toast";
+import { useSettings, assetUrl, API_URL } from "../context/SettingsContext";
 
 export const ProductDetails = () => {
-  //const API_URL = "http://localhost:3000";
-  const API_URL = import.meta.env.VITE_API_URL;
+  const { money } = useSettings();
   const { id } = useParams();
   const [product, setProduct] = useState(null);
   const [relatedProducts, setRelatedProducts] = useState([]);
@@ -25,7 +25,7 @@ export const ProductDetails = () => {
 
         if (res.data?.category) {
           const relatedRes = await axios.get(
-            `${API_URL}/api/products?category=${res.data.category}`,
+            `${API_URL}/api/products?category=${encodeURIComponent(res.data.category)}`,
           );
 
           const list = Array.isArray(relatedRes.data)
@@ -47,12 +47,7 @@ export const ProductDetails = () => {
 
   const handleAddToCart = async () => {
     if (!product) return;
-    try {
-      await addToCart(product, qty);
-      toast.success(`${qty} ${product.name} added to cart!`);
-    } catch (error) {
-      toast.error("Failed to add to cart. Please check your login.");
-    }
+    await addToCart(product, qty);
   };
 
   if (loading)
@@ -70,11 +65,11 @@ export const ProductDetails = () => {
     <div className="max-w-7xl mx-auto px-4 md:px-6 py-10">
       {/* Breadcrumbs */}
       <nav className="text-sm text-gray-500 mb-6">
-        <Link to="/" className="hover:text-green-600 transition">
+        <Link to="/" className="hover:text-brand transition">
           Home
         </Link>
         <span className="mx-2">/</span>
-        <Link to="/shop" className="hover:text-green-600 transition">
+        <Link to="/shop" className="hover:text-brand transition">
           Shop
         </Link>
         <span className="mx-2">/</span>
@@ -85,7 +80,7 @@ export const ProductDetails = () => {
         {/* LEFT: Image Section */}
         <div className="bg-white border rounded-2xl p-8 shadow-sm hover:shadow-md transition-shadow">
           <img
-            src={`${API_URL}${product.image}`}
+            src={assetUrl(product.image)}
             alt={product.name}
             className="w-full h-[400px] object-contain transition-transform duration-500 hover:scale-105"
           />
@@ -94,7 +89,7 @@ export const ProductDetails = () => {
         {/* RIGHT: Info Section */}
         <div className="flex flex-col gap-6">
           <div>
-            <span className="inline-block px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-bold uppercase tracking-wider mb-2">
+            <span className="inline-block px-3 py-1 bg-brand/10 text-brand rounded-full text-xs font-bold uppercase tracking-wider mb-2">
               {product.category}
             </span>
             <h1 className="text-3xl md:text-4xl font-bold text-gray-900 leading-tight">
@@ -102,8 +97,8 @@ export const ProductDetails = () => {
             </h1>
           </div>
 
-          <p className="text-3xl font-extrabold text-green-700">
-            ${product.price?.toFixed(2)}
+          <p className="text-3xl font-extrabold text-brand">
+            {money(product.price)}
           </p>
 
           <div className="space-y-2">
@@ -133,7 +128,7 @@ export const ProductDetails = () => {
 
           <button
             onClick={handleAddToCart}
-            className="mt-4 bg-[#5e8741] hover:bg-green-800 text-white py-4 rounded-xl w-full md:w-3/4 font-bold text-lg transition-all active:scale-95 shadow-lg shadow-green-100 flex items-center justify-center gap-2 cursor-pointer"
+            className="mt-4 bg-brand hover:bg-brand-dark text-white py-4 rounded-xl w-full md:w-3/4 font-bold text-lg transition-all active:scale-95 shadow-lg flex items-center justify-center gap-2 cursor-pointer"
           >
             <i className="fa-solid fa-cart-plus"></i> Add to Cart
           </button>
@@ -143,7 +138,7 @@ export const ProductDetails = () => {
       {/* Description Section */}
       <div className="mt-16 bg-gray-50 rounded-2xl p-8 border border-gray-100">
         <h2 className="text-xl font-bold mb-4 text-gray-800 flex items-center gap-2">
-          <i className="fa-solid fa-circle-info text-green-600"></i> Product
+          <i className="fa-solid fa-circle-info text-brand"></i> Product
           Description
         </h2>
         <p className="text-gray-600 leading-relaxed text-lg whitespace-pre-line">
@@ -161,7 +156,7 @@ export const ProductDetails = () => {
             </h2>
             <Link
               to="/shop"
-              className="text-green-600 font-semibold hover:underline"
+              className="text-brand font-semibold hover:underline"
             >
               View All
             </Link>

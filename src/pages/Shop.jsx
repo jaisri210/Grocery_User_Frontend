@@ -1,107 +1,135 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
+import { useSearchParams } from "react-router-dom";
 import { ProductCard } from "../components/ProductCard";
 import axios from "axios";
+import { useSettings, API_URL } from "../context/SettingsContext";
 
 export const Shop = ({ searchQuery = "" }) => {
-  const API_URL = import.meta.env.VITE_API_URL;
+  const { settings, money } = useSettings();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [products, setProducts] = useState([]);
-  const [selectedCategory, setSelectedCategory] = useState("All");
-  const [priceRange, setPriceRange] = useState(50);
-  const [sortBy, setSortBy] = useState("popularity");
+  const [priceRange, setPriceRange] = useState(null);
+  const [sortBy, setSortBy] = useState("newest");
   const [loading, setLoading] = useState(true);
 
+  const selectedCategory = searchParams.get("category") || "All";
+  const setSelectedCategory = (cat) =>
+    setSearchParams(cat === "All" ? {} : { category: cat });
+
   useEffect(() => {
-    const fetchProducts = async () => {
-      try {
-        const res = await axios.get(`${API_URL}/api/products`);
-        setProducts(res.data);
-      } catch (err) {
-        console.error("Failed to load products:", err);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchProducts();
+    axios
+      .get(`${API_URL}/api/products`)
+      .then((res) => setProducts(res.data))
+      .catch((err) => console.error("Failed to load products:", err))
+      .finally(() => setLoading(false));
   }, []);
+
+  const maxPrice = useMemo(
+    () => Math.ceil(Math.max(0, ...products.map((p) => p.price || 0))),
+    [products],
+  );
+  const limit = priceRange ?? maxPrice;
+
+  // categories configured in admin + any extra used by products
+  const categories = useMemo(() => {
+    const names = (settings.categories || []).map((c) => c.name);
+    products.forEach((p) => p.category && !names.includes(p.category) && names.push(p.category));
+    return ["All", ...names];
+  }, [settings.categories, products]);
 
   const filteredProducts = products
     .filter((p) => p.name.toLowerCase().includes(searchQuery.toLowerCase()))
-    .filter((p) =>
-      selectedCategory === "All" ? true : p.category === selectedCategory,
-    )
-    .filter((p) => p.price <= priceRange)
+    .filter((p) => selectedCategory === "All" || p.category === selectedCategory)
+    .filter((p) => p.price <= limit)
     .sort((a, b) => {
-      if (sortBy === "price") return a.price - b.price;
-      return (b.popularity || 0) - (a.popularity || 0);
+      if (sortBy === "price-asc") return a.price - b.price;
+      if (sortBy === "price-desc") return b.price - a.price;
+      if (sortBy === "name") return a.name.localeCompare(b.name);
+      return new Date(b.createdAt) - new Date(a.createdAt);
     });
 
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center p-20">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#59ae3c]"></div>
-        <p className="mt-4 text-gray-500">Loading fresh groceries...</p>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-accent"></div>
+        <p className="mt-4 text-gray-500">Loading products...</p>
       </div>
     );
   }
 
   return (
-    <div className="flex gap-6 px-4 md:px-6 py-6">
-      {/* SIDEBAR */}
+    <div className="flex gap-6 px-4 md:px-6 py-6 max-w-7xl mx-auto">
       <aside className="w-64 hidden md:block flex-shrink-0">
         <h3 className="font-semibold mb-3 text-gray-700">Categories</h3>
-        {["All", "Vegetables", "Fruits", "Dairy", "Beverages"].map((cat) => (
+        {categories.map((cat) => (
           <button
             key={cat}
             onClick={() => setSelectedCategory(cat)}
-            className={`block w-full text-left px-3 py-2 rounded mb-1 transition ${
-              selectedCategory === cat
-                ? "bg-[#59ae3c] text-white"
-                : "hover:bg-gray-100 text-gray-600"
+            className={`block w-full text-left px-3 py-2 rounded mb-1 transition cursor-pointer ${
+              selectedCategory === cat ? "bg-accent text-white" : "hover:bg-gray-100 text-gray-600"
             }`}
           >
             {cat}
           </button>
         ))}
 
-        <h3 className="font-semibold mt-6 mb-2 text-gray-700">Price</h3>
-        <input
-          type="range"
-          min="1"
-          max="100"
-          value={priceRange}
-          onChange={(e) => setPriceRange(Number(e.target.value))}
-          className="w-full accent-[#59ae3c] cursor-pointer"
-        />
-        <p className="text-sm mt-1 font-medium text-gray-600">
-          Up to ${priceRange}
-        </p>
+        {maxPrice > 0 && (
+          <>
+            <h3 className="font-semibold mt-6 mb-2 text-gray-700">Price</h3>
+            <input
+              type="range"
+              min="0"
+              max={maxPrice}
+              value={limit}
+              onChange={(e) => setPriceRange(Number(e.target.value))}
+              className="w-full accent-accent cursor-pointer"
+            />
+            <p className="text-sm mt-1 font-medium text-gray-600">Up to {money(limit)}</p>
+          </>
+        )}
       </aside>
 
-      {/* MAIN CONTENT */}
       <main className="flex-1 min-w-0">
-        <div className="flex justify-between items-center mb-6">
-          <h2 className="text-xl font-bold text-gray-800">Shop</h2>
+        <div className="flex justify-between items-center mb-4 gap-3">
+          <h2 className="text-xl font-bold text-gray-800">
+            {selectedCategory === "All" ? "Shop" : selectedCategory}
+          </h2>
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value)}
-            className="border rounded-md px-3 py-1.5 outline-none focus:ring-2 focus:ring-[#59ae3c] bg-white text-sm"
+            className="border rounded-md px-3 py-1.5 outline-none focus:ring-2 focus:ring-accent bg-white text-sm"
           >
-            <option value="popularity">Popularity</option>
-            <option value="price">Price: Low to High</option>
+            <option value="newest">Newest</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+            <option value="name">Name</option>
           </select>
+        </div>
+
+        {/* mobile category chips */}
+        <div className="md:hidden flex gap-2 overflow-x-auto scrollbar-hide mb-4">
+          {categories.map((cat) => (
+            <button
+              key={cat}
+              onClick={() => setSelectedCategory(cat)}
+              className={`whitespace-nowrap px-3 py-1 rounded-full text-sm border ${
+                selectedCategory === cat ? "bg-accent text-white border-accent" : "bg-white text-gray-600"
+              }`}
+            >
+              {cat}
+            </button>
+          ))}
         </div>
 
         {filteredProducts.length === 0 ? (
           <div className="text-center py-20 bg-gray-50 rounded-lg border-2 border-dashed">
-            <p className="text-gray-500">
-              No products found matching your criteria.
-            </p>
+            <p className="text-gray-500">No products found matching your criteria.</p>
             <button
               onClick={() => {
                 setSelectedCategory("All");
-                setPriceRange(100);
+                setPriceRange(null);
               }}
-              className="mt-4 text-[#59ae3c] font-medium hover:underline"
+              className="mt-4 text-accent font-medium hover:underline cursor-pointer"
             >
               Clear all filters
             </button>

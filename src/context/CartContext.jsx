@@ -1,11 +1,12 @@
+/* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext, useState, useEffect, useMemo } from "react";
 import axios from "axios";
 import toast from "react-hot-toast";
+import { API_URL } from "./SettingsContext";
 
 const CartContext = createContext();
 
 export const CartProvider = ({ children }) => {
-  const API_URL = import.meta.env.VITE_API_URL;
   const [cartItems, setCartItems] = useState([]);
   const [loading, setLoading] = useState(false);
   const token = localStorage.getItem("token");
@@ -31,7 +32,10 @@ export const CartProvider = ({ children }) => {
 
   // 2. Add / Remove Cart Items
   const addToCart = async (product, quantity = 1) => {
-    if (!token) return toast.error("Please login first");
+    if (!token) {
+      toast.error("Please login first");
+      return false;
+    }
     const pid = product._id || product.id;
 
     try {
@@ -48,8 +52,10 @@ export const CartProvider = ({ children }) => {
       } else {
         toast.success(`${product.name} removed from cart`);
       }
+      return true;
     } catch (err) {
-      toast.error("Failed to sync cart");
+      toast.error(err.response?.data?.message || "Failed to sync cart");
+      return false;
     }
   };
 

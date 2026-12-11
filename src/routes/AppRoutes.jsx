@@ -1,8 +1,8 @@
 import { Navigate, Routes, Route } from "react-router-dom";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 
-// Components & Pages
 import { Header } from "../components/Header.jsx";
+import { Footer } from "../components/Footer.jsx";
 import { Home } from "../pages/Home.jsx";
 import { Register } from "../pages/Register.jsx";
 import { Login } from "../pages/Login.jsx";
@@ -10,71 +10,45 @@ import { Shop } from "../pages/Shop.jsx";
 import { Cart } from "../pages/Cart.jsx";
 import { Checkout } from "../pages/Checkout.jsx";
 import { Success } from "../pages/Success.jsx";
-
 import { ProductDetails } from "../pages/ProductDetails.jsx";
 
-const ProtectedRoute = ({ children }) => {
+const isLoggedIn = () => {
   const token = localStorage.getItem("token");
-
-  const hasAccess = token && token !== "undefined";
-
-  return hasAccess ? children : <Navigate to="/login" replace />;
+  return !!token && token !== "undefined" && token !== "null";
 };
+
+const ProtectedRoute = ({ children }) =>
+  isLoggedIn() ? children : <Navigate to="/login" replace />;
 
 export const AppRoutes = () => {
   const [searchQuery, setSearchQuery] = useState("");
 
-  const [token, setToken] = useState(localStorage.getItem("token"));
-
-  useEffect(() => {
-    const currentToken = localStorage.getItem("token");
-    if (currentToken !== token) {
-      setToken(currentToken);
-    }
-  }, []);
-
-  const isAuthenticated = token && token !== "undefined" && token !== "null";
-
   return (
-    <>
+    <div className="min-h-screen flex flex-col">
       <Header searchQuery={searchQuery} setSearchQuery={setSearchQuery} />
 
-      <Routes>
-        <Route
-          path="/"
-          element={
-            isAuthenticated ? (
-              <Home searchQuery={searchQuery} />
-            ) : (
-              <Navigate to="/register" replace />
-            )
-          }
-        />
+      <main className="flex-1">
+        <Routes>
+          <Route path="/" element={<Home searchQuery={searchQuery} />} />
+          <Route path="/register" element={isLoggedIn() ? <Navigate to="/" replace /> : <Register />} />
+          <Route path="/login" element={isLoggedIn() ? <Navigate to="/" replace /> : <Login />} />
+          <Route path="/shop" element={<Shop searchQuery={searchQuery} />} />
+          <Route path="/product/:id" element={<ProductDetails />} />
+          <Route path="/cart" element={<Cart />} />
+          <Route
+            path="/checkout"
+            element={
+              <ProtectedRoute>
+                <Checkout />
+              </ProtectedRoute>
+            }
+          />
+          <Route path="/success" element={<Success />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </main>
 
-        {/* Authentication Routes */}
-        <Route path="/register" element={<Register />} />
-        <Route path="/login" element={<Login />} />
-
-        {/* Public Shop Routes */}
-        <Route path="/shop" element={<Shop searchQuery={searchQuery} />} />
-        <Route path="/product/:id" element={<ProductDetails />} />
-        <Route path="/cart" element={<Cart />} />
-
-        {/* Protected Checkout Route */}
-        <Route
-          path="/checkout"
-          element={
-            <ProtectedRoute>
-              <Checkout />
-            </ProtectedRoute>
-          }
-        />
-
-        {/* Order Success Route */}
-        <Route path="/success" element={<Success />} />
-
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    </>
+      <Footer />
+    </div>
   );
 };

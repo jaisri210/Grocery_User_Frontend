@@ -1,13 +1,12 @@
 import { useState } from "react";
 import axios from "axios";
 //import { Header } from "../components/Header";
-import registerimg from "../assets/login-img.png";
-import { Link, useNavigate } from "react-router-dom";
+import { useSettings, assetUrl, API_URL } from "../context/SettingsContext";
+import { Link } from "react-router-dom";
 import toast from "react-hot-toast";
 
 export const Register = () => {
-  const API_URL = import.meta.env.VITE_API_URL;
-  const navigate = useNavigate();
+  const { settings } = useSettings();
 
   const [formData, setFormData] = useState({
     name: "",
@@ -46,7 +45,7 @@ export const Register = () => {
 
         setTimeout(() => {
           window.location.href = "/";
-        }, 3000);
+        }, 800);
       }
     } catch (error) {
       toast.error(error.response?.data?.message || "Registration failed");
@@ -73,7 +72,7 @@ export const Register = () => {
                   placeholder="Enter your full name"
                   value={formData.name}
                   onChange={handleChange}
-                  className="w-full mt-1 border rounded-md px-4 py-2 outline-none focus:ring-2 focus:ring-green-500"
+                  className="w-full mt-1 border rounded-md px-4 py-2 outline-none focus:ring-2 focus:ring-brand"
                 />
               </div>
 
@@ -86,7 +85,7 @@ export const Register = () => {
                   placeholder="Email Address"
                   value={formData.email}
                   onChange={handleChange}
-                  className="w-full mt-1 border rounded-md px-4 py-2 outline-none focus:ring-2 focus:ring-green-500"
+                  className="w-full mt-1 border rounded-md px-4 py-2 outline-none focus:ring-2 focus:ring-brand"
                 />
               </div>
 
@@ -99,7 +98,7 @@ export const Register = () => {
                   placeholder="Password"
                   value={formData.password}
                   onChange={handleChange}
-                  className="w-full mt-1 border rounded-md px-4 py-2 outline-none focus:ring-2 focus:ring-green-500"
+                  className="w-full mt-1 border rounded-md px-4 py-2 outline-none focus:ring-2 focus:ring-brand"
                 />
               </div>
 
@@ -112,7 +111,7 @@ export const Register = () => {
                   placeholder="Confirm Password"
                   value={formData.confirmPassword}
                   onChange={handleChange}
-                  className="w-full mt-1 border rounded-md px-4 py-2 outline-none focus:ring-2 focus:ring-green-500"
+                  className="w-full mt-1 border rounded-md px-4 py-2 outline-none focus:ring-2 focus:ring-brand"
                 />
               </div>
             </div>
@@ -123,7 +122,7 @@ export const Register = () => {
               className={`w-full mt-6 text-white py-2 rounded-md transition ${
                 loading
                   ? "bg-gray-400 cursor-not-allowed"
-                  : "bg-[#5e8741] hover:bg-green-700"
+                  : "bg-brand hover:bg-brand-dark"
               }`}
             >
               {loading ? "Creating Account..." : "Sign Up"}
@@ -133,19 +132,17 @@ export const Register = () => {
               Already have an account?{" "}
               <Link
                 to="/login"
-                className="text-green-600 hover:underline font-medium"
+                className="text-brand hover:underline font-medium"
               >
                 Login
               </Link>
             </p>
           </form>
 
-          <div className="hidden md:flex items-center justify-center bg-green-50">
-            <img
-              src={registerimg}
-              alt="register illustration"
-              className="w-3/4"
-            />
+          <div className="hidden md:flex items-center justify-center bg-brand/10">
+            {settings.loginImage && (
+              <img src={assetUrl(settings.loginImage)} alt="" className="w-3/4" />
+            )}
           </div>
         </div>
       </div>
