@@ -2,6 +2,8 @@ import { Link, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { useSettings, assetUrl } from "../context/SettingsContext";
 import { useCart } from "../context/CartContext";
+import NotificationBell from "./NotificationBell";
+import { disablePush } from "../lib/push";
 
 export const Header = ({ searchQuery, setSearchQuery }) => {
   const navigate = useNavigate();
@@ -10,7 +12,9 @@ export const Header = ({ searchQuery, setSearchQuery }) => {
   const token = localStorage.getItem("token");
   const cartCount = cartItems.reduce((n, i) => n + (i.productId ? i.quantity : 0), 0);
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    // stop this device getting the previous customer's order alerts
+    await disablePush("customer").catch(() => {});
     localStorage.removeItem("token");
     localStorage.removeItem("user");
     toast.success("Logged out successfully");
@@ -66,6 +70,14 @@ export const Header = ({ searchQuery, setSearchQuery }) => {
                 </span>
               )}
             </Link>
+            {token && (
+              <>
+                <Link title="My orders" to="/orders">
+                  <i className="fa-solid fa-box text-xl hover:opacity-80"></i>
+                </Link>
+                <NotificationBell audience="customer" iconUrl={assetUrl(settings.store.logo)} />
+              </>
+            )}
             {token ? (
               <button onClick={handleLogout} title="Logout" className="hover:text-red-600 transition-colors cursor-pointer">
                 <i className="fa-solid fa-right-from-bracket text-xl"></i>

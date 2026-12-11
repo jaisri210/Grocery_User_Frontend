@@ -37,6 +37,7 @@ export const Footer = () => {
               <li><Link className="hover:text-white" to="/">Home</Link></li>
               <li><Link className="hover:text-white" to="/shop">Shop</Link></li>
               <li><Link className="hover:text-white" to="/cart">Cart</Link></li>
+              <li><Link className="hover:text-white" to="/orders">My Orders</Link></li>
             </ul>
           </div>
 

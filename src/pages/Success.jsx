@@ -1,6 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
 import { CheckCircle } from "lucide-react";
-import { useSettings } from "../context/SettingsContext";
+import { useSettings, assetUrl } from "../context/SettingsContext";
+import NotificationBell from "../components/NotificationBell";
 
 const PAY_NOTE = {
   cod: "Please keep the amount ready when your order arrives.",
@@ -38,8 +39,20 @@ export const Success = () => {
           </div>
         )}
 
+        <NotificationBell
+          variant="card"
+          audience="customer"
+          iconUrl={assetUrl(settings.store.logo)}
+          title="Track this order"
+          text="Get a notification when it's shipped and delivered."
+          className="mb-6"
+        />
+
         <div className="flex flex-col gap-3">
-          <Link to="/" className="bg-brand text-white py-3 rounded-btn text-center hover:bg-brand-dark">
+          <Link to="/orders" className="bg-brand text-white py-3 rounded-btn text-center hover:bg-brand-dark">
+            View my orders
+          </Link>
+          <Link to="/" className="border border-brand text-brand py-3 rounded-btn text-center hover:bg-brand/10">
             Go to Home
           </Link>
           <Link to="/shop" className="border border-brand text-brand py-3 rounded-btn text-center hover:bg-brand/10">

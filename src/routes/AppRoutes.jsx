@@ -11,6 +11,7 @@ import { Cart } from "../pages/Cart.jsx";
 import { Checkout } from "../pages/Checkout.jsx";
 import { Success } from "../pages/Success.jsx";
 import { ProductDetails } from "../pages/ProductDetails.jsx";
+import { MyOrders } from "../pages/MyOrders.jsx";
 
 const isLoggedIn = () => {
   const token = localStorage.getItem("token");
@@ -44,6 +45,14 @@ export const AppRoutes = () => {
             }
           />
           <Route path="/success" element={<Success />} />
+          <Route
+            path="/orders"
+            element={
+              <ProtectedRoute>
+                <MyOrders />
+              </ProtectedRoute>
+            }
+          />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
